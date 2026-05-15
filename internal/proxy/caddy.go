@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -100,7 +101,7 @@ func (c *CaddyClient) AddRoute(ctx context.Context, appID string, targetPort str
 	}
 
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		return "", fmt.Errorf("%s", body)
+		return "", errors.New(string(body))
 	}
 
 	return domainName, nil
