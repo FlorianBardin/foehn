@@ -67,3 +67,32 @@ func (c *DaemonClient) Deploy(ctx context.Context, url string) (deployResponse D
 
 	return deployResponse, nil
 }
+
+func (c *DaemonClient) Remove(ctx context.Context, id string) (err error) {
+	request, err := http.NewRequestWithContext(
+		ctx,
+		"DELETE",
+		c.DaemonURL+"/api/v1/apps/"+id,
+		nil,
+	)
+	if err != nil {
+		return err
+	}
+	
+	response, err := c.Client.Do(request)
+	if err != nil {
+		return err
+	}
+	defer response.Body.Close()
+
+	responseBody, err := io.ReadAll(response.Body)
+	if err != nil {
+		return err
+	}
+
+	if response.StatusCode < 200 || response.StatusCode > 299 {
+		return errors.New(string(responseBody))
+	}
+
+	return nil
+}
