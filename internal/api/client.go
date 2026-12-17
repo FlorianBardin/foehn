@@ -7,6 +7,7 @@ import (
 	"errors"
 	"io"
 	"net/http"
+	"net/url"
 )
 
 type DaemonClient struct {
@@ -21,9 +22,9 @@ func NewDaemonClient(daemonURL string) *DaemonClient {
 	}
 }
 
-func (c *DaemonClient) Deploy(ctx context.Context, url string) (deployResponse DeployResponse, err error) {
+func (c *DaemonClient) Deploy(ctx context.Context, repoUrl string) (deployResponse DeployResponse, err error) {
 	requestBody := DeployRequest{
-		Url: url,
+		Url: repoUrl,
 	}
 
 	jsonBody, err := json.Marshal(requestBody)
@@ -33,7 +34,7 @@ func (c *DaemonClient) Deploy(ctx context.Context, url string) (deployResponse D
 
 	request, err := http.NewRequestWithContext(
 		ctx,
-		"POST",
+		http.MethodPost,
 		c.DaemonURL+"/api/v1/apps",
 		bytes.NewBuffer(jsonBody),
 	)
@@ -55,7 +56,7 @@ func (c *DaemonClient) Deploy(ctx context.Context, url string) (deployResponse D
 	}
 
 	if response.StatusCode < 200 || response.StatusCode > 299 {
-		return DeployResponse{}, errors.New(string(responseBody))
+		return DeployResponse{}, errors.New(response.Status)
 	}
 
 	deployResponse = DeployResponse{}
@@ -68,30 +69,25 @@ func (c *DaemonClient) Deploy(ctx context.Context, url string) (deployResponse D
 	return deployResponse, nil
 }
 
-func (c *DaemonClient) Remove(ctx context.Context, id string) (err error) {
+func (c *DaemonClient) Remove(ctx context.Context, id string) error {
 	request, err := http.NewRequestWithContext(
 		ctx,
-		"DELETE",
-		c.DaemonURL+"/api/v1/apps/"+id,
+		http.MethodDelete,
+		c.DaemonURL+"/api/v1/apps/"+url.PathEscape(id),
 		nil,
 	)
 	if err != nil {
 		return err
 	}
-	
+
 	response, err := c.Client.Do(request)
 	if err != nil {
 		return err
 	}
 	defer response.Body.Close()
 
-	responseBody, err := io.ReadAll(response.Body)
-	if err != nil {
-		return err
-	}
-
 	if response.StatusCode < 200 || response.StatusCode > 299 {
-		return errors.New(string(responseBody))
+		return errors.New(response.Status)
 	}
 
 	return nil
