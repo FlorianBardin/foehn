@@ -8,6 +8,7 @@ require (
 	github.com/go-git/go-git/v6 v6.0.0-20260310141331-316f86ed9f46
 	github.com/google/uuid v1.6.0
 	github.com/moby/go-archive v0.2.0
+	github.com/spf13/cobra v1.10.2
 )
 
 require (
@@ -46,7 +47,6 @@ require (
 	github.com/pkg/errors v0.9.1 // indirect
 	github.com/sergi/go-diff v1.4.0 // indirect
 	github.com/sirupsen/logrus v1.9.3 // indirect
-	github.com/spf13/cobra v1.10.2 // indirect
 	github.com/spf13/pflag v1.0.10 // indirect
 	go.opentelemetry.io/auto/sdk v1.2.1 // indirect
 	go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp v0.67.0 // indirect
