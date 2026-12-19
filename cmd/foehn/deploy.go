@@ -14,7 +14,7 @@ func init() {
 }
 
 var deployCmd = &cobra.Command{
-	Use:   "deploy",
+	Use:   "deploy <repository-url>",
 	Short: "Deploy a new application",
 	Args:  cobra.ExactArgs(1),
 	Run: func(cmd *cobra.Command, args []string) {
@@ -24,7 +24,7 @@ var deployCmd = &cobra.Command{
 		if err != nil {
 			log.Fatal(err)
 		}
-		fmt.Printf("Url: %s\n", deployResponse.Url)
-		fmt.Printf("App ID: %s\n", deployResponse.Id)
+		fmt.Printf("URL: %s\n", deployResponse.URL)
+		fmt.Printf("App ID: %s\n", deployResponse.ID)
 	},
 }
