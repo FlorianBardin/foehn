@@ -63,6 +63,53 @@ go run cmd/foehnd/main.go
 No body is returned
 ```
 
+## Roadmap
+
+Foehn is still a work in progress. Here is what remains to be implemented. Items marked **(MVP)** are the minimum needed to run Foehn on a server.
+
+### CLI
+- [ ] Configurable daemon address (persistent `--daemon` flag, `FOEHN_URL` environment variable)
+- [ ] Errors returned to Cobra (`RunE`) instead of `log.Fatal`
+- [ ] HTTP client timeout
+- [ ] **(MVP)** `foehn ls`: list deployed applications
+- [ ] `foehn logs <app-id>`: show (and follow) an application's logs
+- [ ] **(MVP)** `foehn redeploy <app>`: rebuild an application from its latest commit
+
+### Daemon & API
+- [ ] JSON error responses with meaningful status codes (e.g. `404` for an unknown app)
+- [ ] **(MVP)** Detect build failures from the Docker build stream and report the real error
+- [ ] Remove intermediate build containers (`Remove` / `ForceRemove` build options)
+- [ ] Remove the application image when an app is destroyed
+- [ ] Asynchronous deployments, with a status and build logs the CLI can follow
+- [ ] Graceful shutdown
+- [ ] **(MVP)** Configuration file or flags (API port, Caddy admin URL, base domain)
+
+### Persistence & reliability
+- [ ] **(MVP)** Store application state (SQLite)
+- [ ] **(MVP)** Restore Caddy routes when the daemon starts
+- [ ] **(MVP)** Container restart policy, so apps come back after a reboot
+- [ ] **(MVP)** Stable application identity (a name), so an app can be updated instead of redeployed under a new ID
+
+### Security
+- [ ] API authentication (token)
+- [ ] **(MVP)** Listen on localhost only by default
+- [ ] **(MVP)** Bind container ports to `127.0.0.1` or a dedicated Docker network, so apps are only reachable through the proxy
+
+### Features
+- [ ] **(MVP)** Environment variables and secrets per app
+- [ ] Branch selection and private repositories (token or SSH key)
+- [ ] **(MVP)** Custom domains with automatic HTTPS (Caddy)
+- [ ] Git webhooks to redeploy on push
+- [ ] Zero-downtime updates (start new container, health check, switch route, stop old one)
+- [ ] Persistent volumes
+- [ ] Builds without a Dockerfile (Nixpacks or buildpacks)
+
+### Project
+- [ ] Tests (`httptest` for the API client, interfaces to mock Docker in the orchestrator)
+- [ ] Align the Go version between `go.mod`, the CI and this README
+- [ ] **(MVP)** systemd unit for `foehnd`
+- [ ] Binary releases (GoReleaser)
+
 ## License
 
 This project is licensed under the **Apache License 2.0**.
