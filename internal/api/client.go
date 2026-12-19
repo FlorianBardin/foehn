@@ -22,9 +22,9 @@ func NewDaemonClient(daemonURL string) *DaemonClient {
 	}
 }
 
-func (c *DaemonClient) Deploy(ctx context.Context, repoUrl string) (deployResponse DeployResponse, err error) {
+func (c *DaemonClient) Deploy(ctx context.Context, repoURL string) (deployResponse DeployResponse, err error) {
 	requestBody := DeployRequest{
-		Url: repoUrl,
+		URL: repoURL,
 	}
 
 	jsonBody, err := json.Marshal(requestBody)

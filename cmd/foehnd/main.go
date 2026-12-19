@@ -47,7 +47,7 @@ func main() {
 			return
 		}
 
-		deploymentInfo, err := newOrchestrator.Deploy(ctx, deployRequest.Url)
+		deploymentInfo, err := newOrchestrator.Deploy(ctx, deployRequest.URL)
 		if err != nil {
 			log.Print("Error during deploy : ", err)
 			w.WriteHeader(http.StatusInternalServerError)
@@ -58,8 +58,8 @@ func main() {
 		w.WriteHeader(http.StatusCreated)
 
 		responseBody := api.DeployResponse{
-			Id:  deploymentInfo.ID,
-			Url: deploymentInfo.DomainName,
+			ID:  deploymentInfo.ID,
+			URL: deploymentInfo.DomainName,
 		}
 
 		jsonResponse, err := json.Marshal(responseBody)
