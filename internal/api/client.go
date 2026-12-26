@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"net/http"
 	"net/url"
@@ -56,7 +57,7 @@ func (c *DaemonClient) Deploy(ctx context.Context, repoURL string) (deployRespon
 	}
 
 	if response.StatusCode < 200 || response.StatusCode > 299 {
-		return DeployResponse{}, errors.New(response.Status)
+		return DeployResponse{}, fmt.Errorf("%s: %s", response.Status, responseBody)
 	}
 
 	deployResponse = DeployResponse{}
