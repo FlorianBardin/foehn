@@ -84,7 +84,7 @@ func BuildAndRun(cli *client.Client, ctx context.Context, dirPath string, appID 
 
 	hostConfig := &container.HostConfig{
 		PortBindings: nat.PortMap{
-			containerPort: []nat.PortBinding{{HostIP: "0.0.0.0", HostPort: ""}},
+			containerPort: []nat.PortBinding{{HostIP: "127.0.0.1", HostPort: ""}},
 		},
 	}
 

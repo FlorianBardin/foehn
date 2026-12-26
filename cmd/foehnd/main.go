@@ -32,7 +32,7 @@ func main() {
 	router := http.NewServeMux()
 
 	server := &http.Server{
-		Addr:    ":4805",
+		Addr:    "127.0.0.1:4805",
 		Handler: router,
 	}
 
