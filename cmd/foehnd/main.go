@@ -50,7 +50,7 @@ func main() {
 		deploymentInfo, err := newOrchestrator.Deploy(ctx, deployRequest.URL)
 		if err != nil {
 			log.Print("Error during deploy : ", err)
-			w.WriteHeader(http.StatusInternalServerError)
+			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
 		}
 
@@ -84,7 +84,7 @@ func main() {
 		err := newOrchestrator.Destroy(ctx, appID)
 		if err != nil {
 			log.Print("Error during destroy : ", err)
-			w.WriteHeader(http.StatusBadRequest)
+			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
 		}
 

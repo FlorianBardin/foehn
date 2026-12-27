@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"io"
 	"os"
 	"slices"
 	"sort"
@@ -16,6 +15,7 @@ import (
 	"github.com/docker/docker/api/types/container"
 	"github.com/docker/docker/api/types/image"
 	"github.com/docker/docker/client"
+	"github.com/docker/docker/pkg/jsonmessage"
 	"github.com/docker/go-connections/nat"
 	"github.com/moby/go-archive"
 )
@@ -52,9 +52,9 @@ func BuildAndRun(cli *client.Client, ctx context.Context, dirPath string, appID 
 	}
 	defer res.Body.Close()
 
-	_, err = io.Copy(os.Stdout, res.Body)
+	err = jsonmessage.DisplayJSONMessagesStream(res.Body, os.Stdout, 0, false, nil)
 	if err != nil {
-		return ContainerInfo{}, err
+		return ContainerInfo{}, fmt.Errorf("build failed: %w", err)
 	}
 
 	imageDetails, err := cli.ImageInspect(ctx, imageName)
@@ -99,10 +99,18 @@ func BuildAndRun(cli *client.Client, ctx context.Context, dirPath string, appID 
 		return ContainerInfo{}, err
 	}
 
+	time.Sleep(2 * time.Second)
+
 	inspectResponse, err := cli.ContainerInspect(ctx, creationResponse.ID)
 	if err != nil {
 		_ = StopAndRemoveContainer(ctx, cli, appID)
 		return ContainerInfo{}, err
+	}
+
+	if !inspectResponse.State.Running {
+		exitCode := inspectResponse.State.ExitCode
+		_ = StopAndRemoveContainer(ctx, cli, appID)
+		return ContainerInfo{}, fmt.Errorf("app crashed on startup (exit code %d)", exitCode)
 	}
 
 	if len(inspectResponse.NetworkSettings.Ports[containerPort]) == 0 {
