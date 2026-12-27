@@ -99,10 +99,18 @@ func BuildAndRun(cli *client.Client, ctx context.Context, dirPath string, appID 
 		return ContainerInfo{}, err
 	}
 
+	time.Sleep(2 * time.Second)
+
 	inspectResponse, err := cli.ContainerInspect(ctx, creationResponse.ID)
 	if err != nil {
 		_ = StopAndRemoveContainer(ctx, cli, appID)
 		return ContainerInfo{}, err
+	}
+
+	if !inspectResponse.State.Running {
+		exitCode := inspectResponse.State.ExitCode
+		_ = StopAndRemoveContainer(ctx, cli, appID)
+		return ContainerInfo{}, fmt.Errorf("app crashed on startup (exit code %d)", exitCode)
 	}
 
 	if len(inspectResponse.NetworkSettings.Ports[containerPort]) == 0 {
