@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -87,8 +86,13 @@ func (c *DaemonClient) Remove(ctx context.Context, id string) error {
 	}
 	defer response.Body.Close()
 
+	responseBody, err := io.ReadAll(response.Body)
+	if err != nil {
+		return err
+	}
+
 	if response.StatusCode < 200 || response.StatusCode > 299 {
-		return errors.New(response.Status)
+		return fmt.Errorf("%s: %s", response.Status, responseBody)
 	}
 
 	return nil
