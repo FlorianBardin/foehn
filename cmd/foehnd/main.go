@@ -84,7 +84,7 @@ func main() {
 		err := newOrchestrator.Destroy(ctx, appID)
 		if err != nil {
 			log.Print("Error during destroy : ", err)
-			w.WriteHeader(http.StatusBadRequest)
+			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
 		}
 
