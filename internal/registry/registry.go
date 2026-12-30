@@ -3,6 +3,7 @@ package registry
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"fmt"
 
 	_ "modernc.org/sqlite"
@@ -11,6 +12,11 @@ import (
 type Registry struct {
 	db *sql.DB
 }
+
+var (
+	ErrNameTaken   = errors.New("app name already taken")
+	ErrAppNotFound = errors.New("app not found")
+)
 
 func Open(path string) (*Registry, error) {
 	db, err := sql.Open("sqlite", path)
@@ -41,7 +47,25 @@ func (r *Registry) Add(ctx context.Context, name string, url string) error {
 		return err
 	}
 	if affected == 0 {
-		return fmt.Errorf("app name already taken: %s", name)
+		return fmt.Errorf("%w: %s", ErrNameTaken, name)
 	}
 	return nil
+}
+
+func (r *Registry) Get(ctx context.Context, name string) (string, error) {
+	var url string
+	err := r.db.QueryRowContext(ctx,
+		"SELECT repo_url FROM apps WHERE name = ?",
+		name).Scan(&url)
+	if errors.Is(err, sql.ErrNoRows) {
+		return "", fmt.Errorf("%w: %s", ErrAppNotFound, name)
+	}
+	if err != nil {
+		return "", err
+	}
+	return url, nil
+}
+
+func (r *Registry) Close() error {
+	return r.db.Close()
 }
