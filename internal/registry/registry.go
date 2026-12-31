@@ -9,15 +9,20 @@ import (
 	_ "modernc.org/sqlite"
 )
 
+// Registry stores deployed apps in a SQLite database.
 type Registry struct {
 	db *sql.DB
 }
 
 var (
-	ErrNameTaken   = errors.New("app name already taken")
+	// ErrNameTaken is returned when an app name is already used.
+	ErrNameTaken = errors.New("app name already taken")
+	// ErrAppNotFound is returned when an app does not exist.
 	ErrAppNotFound = errors.New("app not found")
 )
 
+// Open opens a SQLite database and creates its apps table if needed.
+// It also creates a missing database file, but not its parent directory.
 func Open(path string) (*Registry, error) {
 	db, err := sql.Open("sqlite", path)
 	if err != nil {
@@ -35,6 +40,8 @@ func Open(path string) (*Registry, error) {
 	return &Registry{db: db}, nil
 }
 
+// Add saves an app with its name and repository URL.
+// It returns [ErrNameTaken] if another app already uses this name.
 func (r *Registry) Add(ctx context.Context, name string, url string) error {
 	res, err := r.db.ExecContext(ctx,
 		`INSERT INTO apps (name, repo_url) VALUES (?, ?) ON CONFLICT(name) DO NOTHING`,
@@ -52,6 +59,8 @@ func (r *Registry) Add(ctx context.Context, name string, url string) error {
 	return nil
 }
 
+// Get returns an app's repository URL from its name.
+// It returns [ErrAppNotFound] if no app has this name.
 func (r *Registry) Get(ctx context.Context, name string) (string, error) {
 	var url string
 	err := r.db.QueryRowContext(ctx,
@@ -66,6 +75,8 @@ func (r *Registry) Get(ctx context.Context, name string) (string, error) {
 	return url, nil
 }
 
+// Remove deletes an app by name.
+// It returns [ErrAppNotFound] if no app has this name.
 func (r *Registry) Remove(ctx context.Context, name string) error {
 	res, err := r.db.ExecContext(ctx,
 		`DELETE FROM apps WHERE name = ?`,
@@ -83,6 +94,7 @@ func (r *Registry) Remove(ctx context.Context, name string) error {
 	return nil
 }
 
+// Close closes the database connection.
 func (r *Registry) Close() error {
 	return r.db.Close()
 }
