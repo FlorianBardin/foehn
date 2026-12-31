@@ -66,6 +66,23 @@ func (r *Registry) Get(ctx context.Context, name string) (string, error) {
 	return url, nil
 }
 
+func (r *Registry) Remove(ctx context.Context, name string) error {
+	res, err := r.db.ExecContext(ctx,
+		`DELETE FROM apps WHERE name = ?`,
+		name)
+	if err != nil {
+		return err
+	}
+	affected, err := res.RowsAffected()
+	if err != nil {
+		return err
+	}
+	if affected == 0 {
+		return fmt.Errorf("%w: %s", ErrAppNotFound, name)
+	}
+	return nil
+}
+
 func (r *Registry) Close() error {
 	return r.db.Close()
 }
